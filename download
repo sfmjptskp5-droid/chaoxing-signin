@@ -1,0 +1,8 @@
+# XcodeGen 生成物与构建产物，不提交
+*.xcodeproj/
+ChaoxingSignin/Info.plist
+build/
+Payload/
+*.ipa
+DerivedData/
+xcuserdata/

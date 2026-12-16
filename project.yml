@@ -1,0 +1,40 @@
+# XcodeGen 工程描述：在 macOS 上运行 `xcodegen generate` 生成
+# ChaoxingSignin.xcodeproj（不要手写/提交 .xcodeproj）。
+name: ChaoxingSignin
+options:
+  bundleIdPrefix: com.chaoxingsignin
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ChaoxingSignin:
+    type: application
+    platform: iOS
+    sources:
+      - ChaoxingSignin
+    info:
+      path: ChaoxingSignin/Info.plist
+      properties:
+        CFBundleDisplayName: 学习通签到
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCameraUsageDescription: 用于扫描学习通签到二维码
+        NSLocationWhenInUseUsageDescription: 用于位置签到时提交当前经纬度
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.chaoxingsignin.app.refresh
+        UIBackgroundModes:
+          - fetch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chaoxingsignin.app
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: ChaoxingSignin/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
