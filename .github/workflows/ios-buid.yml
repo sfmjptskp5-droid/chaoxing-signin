@@ -1,14 +1,15 @@
 name: Build iOS app (unsigned)
 
 # 在云端 Mac 上无签名构建 iOS 版，产出可侧载的 unsigned .ipa。
-# 侧载方式见 ios/README.md（AltStore / SideStore，免费 Apple ID 7 天续签）。
+# 侧载方式见 README.md（AltStore / SideStore，免费 Apple ID 7 天续签）。
 on:
   workflow_dispatch:
   push:
     branches:
-      - ios-app
+      - iOS-app
     paths:
-      - "ios/**"
+      - "*.swift"
+      - "project.yml"
       - ".github/workflows/ios-build.yml"
 
 jobs:
@@ -22,11 +23,9 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project
-        working-directory: ios
         run: xcodegen generate
 
       - name: Build (no code signing)
-        working-directory: ios
         run: |
           xcodebuild \
             -project ChaoxingSignin.xcodeproj \
@@ -39,7 +38,6 @@ jobs:
             build
 
       - name: Package unsigned IPA
-        working-directory: ios
         run: |
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           echo "App: $APP_PATH"
@@ -52,5 +50,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ChaoxingSignin-unsigned-ipa
-          path: ios/ChaoxingSignin-unsigned.ipa
+          path: ChaoxingSignin-unsigned.ipa
           if-no-files-found: error
