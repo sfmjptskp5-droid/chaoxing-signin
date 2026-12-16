@@ -1,136 +1,67 @@
-<h1 align="center">🌿超星学习通签到🌿</h1>
+# 超星学习通签到 iOS 版
 
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
-![Licence](https://img.shields.io/github/license/cxOrz/chaoxing-signin?style=for-the-badge)
+基于 [cxOrz/chaoxing-signin](https://github.com/cxOrz/chaoxing-signin)（MIT 协议）
+核心接口的 SwiftUI iOS 客户端，iOS 16+。接口地址、参数与密码 DES 加密
+均对应原项目 `apps/server/src/`（`configs/api.ts`、`functions/*.ts`）。
 
-基于 Nodejs 实现的一个命令行签到工具，在此基础上使用 React.js + Material UI + Koa 扩展成为 Web 项目。
+## 功能
 
-**功能**： 普通签到、拍照签到、手势签到、位置签到、签到码签到、二维码签到，多用户凭据储存，IM 协议自动签到。
+- 学习通账号密码登录（`passport2.chaoxing.com/fanyalogin`，密码 DES/ECB
+  加密与原项目一致）；账号、密码与 cookie 存本机 Keychain，cookie
+  过期自动重新登录
+- **自动发现签到活动**：遍历全部课程（课程列表接口 + 每课活动列表
+  接口），列出进行中的签到活动（判定与原项目一致：otherId 0~5、
+  status=1、开始不超过 2 小时）
+- 普通签到、手势签到、签到码签到（原项目三者走同一通用签到请求，
+  界面可输入手势序列/签到码作记录）
+- 位置签到（CoreLocation 当前经纬度 + 反查地址）
+- 二维码签到（扫码或粘贴二维码内容，解析 `enc` 后提交）
+- 拍照签到（从相册选照片，上传学习通云盘取得 objectId 后提交）
+- 打开 App 自动检测并签到（普通/手势/签到码/位置；二维码与拍照
+  发本地通知提醒手动完成），可在设置中开关
+- 签到结果本地通知、签到历史记录
+- BGAppRefreshTask 后台轮询（尽力而为，见“限制”）
 
-## 环境 💻
+## 构建
 
-可在任意运行 [NodeJS](https://nodejs.org/en/) > v18.14 的平台签到，Windows、MacOS、Linux ... 
+工程用 [XcodeGen](https://github.com/yonaskolb/XcodeGen) 描述，不提交
+`.xcodeproj`。
 
-安卓手机上可以用 Termux 来运行NodeJS程序，[查看Termux教程](./apps/server/src/docs/termux.md) 。
-
-苹果手机请查看 [高级](#高级-) 部分，通过这种方式来使用，当然这种方式也适用于其他。
-
-## 部署 🛠
-
-将仓库克隆到本地
-
-```bash
-git clone https://github.com/cxOrz/chaoxing-signin.git
-```
-
-进入项目文件夹，并安装依赖
-
-```bash
-cd chaoxing-signin
-pnpm install
-```
-
-## 运行 ⚙
-
-### 命令解释
-
-根目录下：
-- `pnpm dev`：运行Web开发服务器、后端接口；
-- `pnpm build`：构建前端页面、转译后端代码；
-- `pnpm start`：运行手动签到；
-- `pnpm serve`：启动后端接口；
-- `pnpm monitor`：启动监听模式，检测到签到将自动签上，无需人工干预；
-
-apps/server 目录下：
-- `pnpm build`：转译代码；
-- `pnpm start`：运行手动签到功能，若有签到则手动完成，若无则退出程序；
-- `pnpm serve`：启动接口；
-- `pnpm monitor`：启动监听模式，检测到签到将自动签上，无需人工干预；
-
-apps/web 目录下：
-- `pnpm dev`：运行 Web 开发服务器；
-- `pnpm build`：构建静态页面；
-
-### 基本使用方式
-
-进入 `apps/server` 目录下，执行以下步骤：
-
-构建代码
-```bash
-pnpm build
-```
-构建完成，后续的运行直至下次变更代码，不需要再构建，可以直接运行
-```bash
-pnpm start
-```
-
-## 使用须知 📄
-
-为了节约资源，只对2小时以内的活动签到。若同时有多个有效签到活动，只签最新发布的。将结束的课程移入其他文件夹，减少根目录的课程能够提高活动检测速度。
-
-### 二维码签到
-
-在运行之前需要做些准备，请找一位挚友，拍一张二维码的照片，识别二维码，得到一个字符串，复制其中的 `enc` 参数值，例如 `1D0A628CK317F44CCC378M5KD92`，询问时填入。若使用 UI 仓库的项目(查看`高级`)，可以直接选择图片并自动解析得到enc参数。如果遇到10s变换的二维码，参考 [#178](https://github.com/cxOrz/chaoxing-signin/issues/178)
-
-### 位置签到
-
-根据运行时的提示输入**经纬度**和**详细地址**，经纬度在这里获取 [百度拾取坐标系统](https://api.map.baidu.com/lbsapi/getpoint/index.html)，点击某位置，经纬度将出现在网页右上方，复制该值，询问时填入。详细地址样例：河南省郑州市中原区华中师范大学附属郑州万科城小学，该地址将显示在教师端。
-
-### 拍照签到
-
-需要事先准备一张用来提交的照片。浏览器访问超星云盘：https://pan-yz.chaoxing.com ，在根目录上传一张你准备的照片，命名为 `0.jpg` 或 `0.png` 。若使用 UI 仓库的项目(查看`高级`)，不需要上传云盘，可以直接选择图片提交签到。
-
-### 普通签到&手势签到&签到码签到
-
-没有需要准备的，直接运行即可。
-
-### 监听模式
-
-支持开启QQ机器人、邮件推送、pushplus推送；
-
-**QQ 机器人**：根据 [go-cqhttp](https://docs.go-cqhttp.org/guide/quick_start.html) 文档，配置正向 WebSocket、QQ号、密码，并运行 go-cqhttp 程序，即可运行监听模式并启用该选项。
-
-如需发送二维码让机器人识别并签到，请配置 `env.json` 的 `SecretId` 和 `SecretKey`，将使用腾讯云OCR进行识别和处理。
-
-监听模式每次需要时启用 2 - 4 小时较为合适，最好不要挂着不关。
-
-## 高级 🎲
-
-除了简单的 `pnpm start` 来手动签到，也可以部署到服务器使用网页版本，别忘了这也是个 Web 项目。
-
-- 前端界面，查看 [前端](/apps/web) 的详细说明。
-- 后端服务，查看 [服务端](/apps/server) 的详细说明。
-
-### 一键运行
-
-方案一：根目录下执行 `pnpm dev` 将运行前后端服务，并在浏览器弹出项目首页，注意这是开发模式！
-
-方案二：用提供的 Docker 镜像，运行后可通过 IP 访问。
+本地（需要 Mac + Xcode）：
 
 ```bash
-docker pull ghcr.io/cxorz/chaoxing-signin:latest
-docker run -d -p 80:80 -p 5000:5000 ghcr.io/cxorz/chaoxing-signin
+cd ios
+brew install xcodegen   # 如未安装
+xcodegen generate
+open ChaoxingSignin.xcodeproj
 ```
 
-> 出现问题？先仔细阅读相关说明，若仍无法解决请发 issue
+云端打包：仓库带 `.github/workflows/ios-build.yml`，在 GitHub Actions
+里手动运行（workflow_dispatch），或向 `ios-app` 分支推送 `ios/**`
+触发。macos runner 上无签名构建，产出 `ChaoxingSignin-unsigned.ipa`
+作为 artifact 下载。
 
-### 展示
+## 侧载
 
-![](https://service-m9r7liw5-1252446325.bj.apigw.tencentcs.com/release/ui-start.png)
-![](https://service-m9r7liw5-1252446325.bj.apigw.tencentcs.com/release/ui-config.webp)
+未签名 ipa 需自行签名安装，常用方式：
 
-## 贡献须知
+- **AltStore / SideStore**：用自己的 Apple ID 签名安装。免费 Apple ID
+  签名有效期约 7 天，到期需重新续签（AltStore 可在同一 Wi-Fi 下
+  自动续签）；付费开发者账号有效期 1 年。
+- 有 Mac 时也可直接用 Xcode 真机运行（同样受免费 ID 7 天限制）。
 
-> 由于作者精力有限，自 2023.6.10 起，本项目不再维护，欢迎热心同学们贡献代码。
+## 限制（请先读）
 
-发起 pr 之前务必先发起issue进行讨论，之后新建一个分支(以提供的功能命名），并在此分支完成你的代码即可提交 pr。
+- **后台不保证实时**：iOS 不允许 App 后台常驻网络连接，
+  BGAppRefreshTask 的执行时机与频率完全由系统决定（间隔数十分钟到
+  数小时，低电量或不常用时可能不执行）。它只是尽力轮询，不能替代
+  原项目服务端常驻监听。最可靠的用法是上课时打开 App 自动检测。
+- 二维码、拍照签到需要用户当场扫码/选照片，无法全自动。
+- 本 App 为个人自用工具，自动签到功能基本不可能通过 App Store
+  审核，请勿尝试上架；请遵守学校与平台规则，后果自负。
+- 接口为学习通非公开接口，可能随平台调整失效；未用真实账号实测。
 
-必要条件：
-- 运行 `turbo run lint` 无错误出现，可以有警告
-- 测试所有功能全部正常
+## 协议
 
-## 免责声明
-
-本项目仅作为交流学习使用，通过本项目加深网络通信、接口编写、交互设计等方面知识的理解，请勿用作商业用途，任何人或组织使用项目中代码进行的任何违法行为与本人无关。
+原项目为 MIT 协议（Copyright (c) 2023 cxOrz），本 iOS 版作为其
+衍生实现，同样遵循 MIT 协议，详见仓库根目录 `LICENSE`。
