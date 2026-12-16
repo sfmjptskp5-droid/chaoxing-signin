@@ -16,9 +16,11 @@ targets:
     type: application
     platform: iOS
     sources:
-      - ChaoxingSignin
+      - path: .
+        includes:
+          - "*.swift"
     info:
-      path: ChaoxingSignin/Info.plist
+      path: Info.plist
       properties:
         CFBundleDisplayName: 学习通签到
         UILaunchScreen: {}
@@ -36,5 +38,5 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chaoxingsignin.app
         TARGETED_DEVICE_FAMILY: "1"
-        INFOPLIST_FILE: ChaoxingSignin/Info.plist
+        INFOPLIST_FILE: Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
